@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171d17">
+  <title>余晖禁区 · LAST LIGHT</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main id="app" data-state="menu">
+    <canvas id="view" aria-label="第一人称游戏画面"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="brand"><b>LL<span>／</span>07</b><span>余晖禁区<br>LAST LIGHT</span></header>
+    <section id="hud" aria-label="战况" hidden>
+      <div id="bearing">N · 000°</div>
+      <div class="map-box"><canvas id="map" width="144" height="144" aria-label="安全区小地图"></canvas><p id="zone"></p></div>
+      <div id="feed" aria-live="polite"></div>
+      <div id="cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="health"><small>生命值</small><strong id="hp">100</strong><div class="track"><div id="hp-bar"></div></div></div>
+      <div class="ammo"><small>脉冲发射器</small><div><strong id="clip">24</strong> <span>/ <b id="reserve">96</b></span></div></div>
+      <div class="contacts"><small>剩余无人机</small><strong id="remaining">08</strong></div>
+      <button id="pause" class="icon" aria-label="暂停">Ⅱ</button>
+      <div id="touch" hidden>
+        <div id="look" aria-label="拖动转向"></div>
+        <div id="stick" aria-label="移动摇杆"><div id="knob"></div></div>
+        <button id="fire" aria-label="开火">开火</button>
+        <button id="reload" aria-label="换弹">换弹</button>
+      </div>
+    </section>
+    <section id="menu" class="overlay">
+      <div class="panel">
+        <p class="kicker"><span></span> 第 07 号隔离区 / 单人生存</p>
+        <h1 id="title">余晖禁区</h1><p id="subtitle">L A S T &nbsp; L I G H T</p>
+        <p id="brief">安全区正在收缩。搜索林地与废弃营地，消灭 8 架巡逻无人机，活到最后。</p>
+        <button id="start">进入禁区 <span>↗</span></button>
+        <p class="controls"><b>电脑</b> WASD 移动 · Shift 冲刺 · 鼠标瞄准 / 开火 · R 换弹<br><b>触屏</b> 左侧摇杆移动 · 右侧拖动瞄准 · 按住开火</p>
+      </div>
+      <footer>FIELD MANUAL 07 <span>／</span> 移动端建议横屏</footer>
+    </section>
+  </main>
+</body>
+</html>

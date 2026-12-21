@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Last Light smoke test</title>
+<pre id="result">RUNNING</pre><iframe style="width:820px;height:460px;border:0" title="Game under test" src="../"></iframe>
+<script>
+  const result=document.querySelector('#result'), frame=document.querySelector('iframe');
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const check=(value, reason)=>{if(!value)throw Error(reason);};
+  frame.addEventListener('load',async()=>{
+    const w=frame.contentWindow,d=w.document,$=id=>d.getElementById(id);
+    try{
+      const errors=[];w.addEventListener('error',e=>errors.push(e.message));
+      const canvas=$('view');canvas.requestPointerLock=()=>Promise.reject(Error('test fallback'));
+      // Synthetic touch events cannot acquire platform pointer capture.
+      for(const id of ['look','stick','fire']) $(id).setPointerCapture=()=>{};
+      const key=(type,code)=>w.dispatchEvent(new w.KeyboardEvent(type,{code}));
+      const pointer=(el,type,id,x,y)=>el.dispatchEvent(new w.PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));
+      await delay(130);check(canvas.width>100,'canvas sized');
+      check(canvas.getContext('2d').getImageData(10,10,1,1).data[0]>10,'canvas rendered');
+      $('start').click();check($('app').dataset.state==='play','start');
+      key('keydown','Space');await delay(340);key('keyup','Space');
+      check($('remaining').textContent==='07',`first drone knocked out (remaining ${$('remaining').textContent}, ammo ${$('clip').textContent})`);
+      const mini=$('map').getContext('2d');
+      const playerMark=()=>{const data=mini.getImageData(0,0,144,144).data;let x=0,y=0,n=0;for(let i=0;i<data.length;i+=4)if(data[i]===241&&data[i+1]===244&&data[i+2]===204){x+=i/4%144;y+=Math.floor(i/576);n++;}return {x:x/n,y:y/n};};
+      const a=playerMark();key('keydown','KeyW');await delay(450);key('keyup','KeyW');check(playerMark().y<a.y-2,'keyboard movement');
+      key('keydown','KeyR');key('keyup','KeyR');await delay(1340);check($('clip').textContent==='24'&&Number($('reserve').textContent)<96,'reload');
+      $('pause').click();check($('app').dataset.state==='paused','pause');$('start').click();
+      const keyAim=$('bearing').textContent;key('keydown','KeyL');await delay(220);key('keyup','KeyL');
+      check(keyAim!==$('bearing').textContent,'keyboard aim');
+      pointer(canvas,'pointerdown',10,300,150);check(!$('touch').hidden,'touch controls');
+      const stick=$('stick'),r=stick.getBoundingClientRect(),b=playerMark();
+      pointer(stick,'pointerdown',11,r.left+r.width*.91,r.top+r.height*.5);await delay(470);pointer(stick,'pointerup',11,0,0);
+      check(playerMark().x>b.x+2,'joystick movement');
+      const before=$('bearing').textContent, look=$('look');
+      pointer(look,'pointerdown',12,450,150);pointer(look,'pointermove',12,530,155);pointer(look,'pointerup',12,530,155);
+      await delay(120);check(before!==$('bearing').textContent,'touch aim');
+      pointer($('fire'),'pointerdown',13,0,0);await delay(300);pointer($('fire'),'pointerup',13,0,0);
+      check(Number($('clip').textContent)<24,'touch fire');check(errors.length===0,errors.join('; '));
+      $('pause').click();result.textContent='PASS: rendering, start, knock-out, keyboard movement and aim, reload, pause, joystick, touch aim and fire';
+    }catch(error){result.textContent='FAIL: '+error.message;}
+  });
+</script></html>
